@@ -266,6 +266,32 @@ function HostRoomInner({ roomId }: { roomId: string }) {
     return () => window.clearInterval(id);
   }, [autopilot, r, room.question, room.teams.length, room.participants.length, room.powerupUses]);
 
+  // Piloto automático, segunda parte: revela, muestra la clasificación y pasa a la siguiente
+  // pregunta sin que el presentador toque nada. Se detiene al terminar la ronda, en la final,
+  // en los desempates y en los retos (que el presentador califica).
+  const AUTO_STEPS: Record<string, { label: string; ms: number }> = {
+    ROUND_INTRO: { label: 'Primera pregunta', ms: 6000 },
+    QUESTION_CLOSED: { label: 'Revelar respuesta', ms: 1500 },
+    ANSWER_REVEAL: { label: 'Ver clasificación', ms: 7000 },
+    LEADERBOARD: { label: 'Siguiente pregunta', ms: 6000 },
+  };
+  const autoStepRef = useRef('');
+  useEffect(() => {
+    if (!autopilot || !r || r.paused || !primary || busy) return;
+    const step = AUTO_STEPS[r.phase];
+    if (!step || primary.label !== step.label) return;
+    if (r.phase === 'QUESTION_CLOSED' && room.question?.kind === 'challenge') return;
+    const key = `${r.phase}:${r.phase_started_at}`;
+    if (autoStepRef.current === key) return;
+    const wait = Math.max(0, new Date(r.phase_started_at).getTime() + step.ms - serverNow());
+    const t = window.setTimeout(() => {
+      autoStepRef.current = key;
+      run(primary.label, primary.act);
+    }, wait);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autopilot, r?.phase, r?.phase_started_at, r?.paused, primary, busy, room.question?.kind]);
+
   // Sugerencia de evento sorpresa ocasional.
   useEffect(() => {
     if (r?.phase === 'LEADERBOARD' && room.settings?.random_events && Math.random() < 0.22 && rd.key !== 'final') {
@@ -294,7 +320,7 @@ function HostRoomInner({ roomId }: { roomId: string }) {
         <a className="btn-game btn-blue btn-sm" href={tvUrl} target="_blank" rel="noreferrer">
           <ExternalLink size={16} /> Abrir TV
         </a>
-        <button className={`btn-game btn-sm ${autopilot ? 'btn-green' : 'btn-ghost'}`} onClick={() => setAutopilot(!autopilot)} title="Abre y cierra preguntas automáticamente">
+        <button className={`btn-game btn-sm ${autopilot ? 'btn-green' : 'btn-ghost'}`} onClick={() => setAutopilot(!autopilot)} title="Abre, cierra y revela las preguntas, y pasa a la siguiente sin tocar nada (se detiene al final de cada ronda)">
           <Bot size={16} /> Piloto {autopilot ? 'ON' : 'OFF'}
         </button>
         {r.paused ? (

@@ -576,7 +576,7 @@ begin
   create temp table if not exists _res (
     team_id uuid primary key, answered boolean, correct boolean, base integer, elapsed integer, label text, delta integer
   ) on commit drop;
-  delete from _res;
+  delete from _res where true;  -- Supabase (pg-safeupdate) exige WHERE
 
   insert into _res (team_id, answered, correct, base, elapsed, label, delta)
   select t2.id, false, false, 0, 2147483647, null, 0 from public.teams t2 where t2.room_id = p_room;
@@ -593,7 +593,8 @@ begin
     where sb.game_question_id = gq.id and sb.team_scope and sb.team_id = _res.team_id;
     update _res set base = case when correct then gq.points_base +
                        case when s.speed_bonus then greatest(0, round(500 * (1 - elapsed::numeric / v_limit)))::integer else 0 end
-                     else 0 end;
+                     else 0 end
+    where true;
     if gq.kind = 'mcq' then
       select coalesce(jsonb_object_agg(opt, n), '{}'::jsonb) into v_counts from (
         select sb.answer->>'option' as opt, count(*) as n from public.submissions sb
