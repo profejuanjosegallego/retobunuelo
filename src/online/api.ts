@@ -31,6 +31,7 @@ const MESSAGES: Record<string, string> = {
   VERSION_CONFLICT: 'Otro dispositivo cambió la partida. Se actualizó el estado; intenta de nuevo.',
   NOT_OPENED: 'La pregunta aún no se ha abierto.',
   QUESTION_ALREADY_USED: 'Esa pregunta ya se usó.',
+  NEEDS_PARTNERS: 'Esa pregunta necesita equipos de al menos dos personas.',
   NEED_TWO_TEAMS: 'Se necesitan al menos dos equipos.',
   NOT_AUTHENTICATED: 'Tu sesión expiró. Recarga la página.',
   NOT_IN_ROOM: 'No estás en esta sala. Vuelve a entrar con el código.',

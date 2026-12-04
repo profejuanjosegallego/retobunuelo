@@ -100,7 +100,15 @@ function HostRoomInner({ roomId }: { roomId: string }) {
     return s;
   }, [room.questions]);
   const activeBank = useMemo(() => (bank ?? []).filter((q) => (q as any).active !== false), [bank]);
+  // Sin ningún equipo de 2 o más, "¿Qué tanto nos conocemos?" se juega como en el modo individual
+  // (el servidor hace lo mismo en host_present_question).
+  const noPartners = useMemo(() => {
+    const counts = new Map<string, number>();
+    room.members.forEach((m) => counts.set(m.team_id, (counts.get(m.team_id) ?? 0) + 1));
+    return ![...counts.values()].some((n) => n >= 2);
+  }, [room.members]);
   const individual = r?.participation_mode === 'individual';
+  const majorityMode = individual || noPartners;
 
   // --------------------------------------------------------------------
   // Selección y presentación de preguntas
@@ -154,7 +162,7 @@ function HostRoomInner({ roomId }: { roomId: string }) {
       bank: activeBank,
       forceGeneration,
       lastGeneration,
-      individual,
+      individual: majorityMode,
       hasPhones: true,
     });
     if (pick.type === 'none') {
@@ -163,7 +171,7 @@ function HostRoomInner({ roomId }: { roomId: string }) {
     }
     if (pick.type === 'bank') await presentBank(pick.question, rd.key === 'final' ? { special: 'final' } : {});
     else await presentGenerated(pick.generator, pick.difficulty);
-  }, [r, currentRound, bank, rd, inRound.length, room.settings, usedIds, activeBank, lastGeneration, individual, presentBank, presentGenerated, toasts]);
+  }, [r, currentRound, bank, rd, inRound.length, room.settings, usedIds, activeBank, lastGeneration, majorityMode, presentBank, presentGenerated, toasts]);
 
   const tiedTop = useMemo(() => {
     const ranked = rankTeams(room.teams);

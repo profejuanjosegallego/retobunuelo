@@ -317,8 +317,8 @@ export interface ModeDef {
 
 export const MODES: ModeDef[] = [
   { key: 'individual', title: 'Todos contra todos', description: 'Cada persona juega desde su celular.', teamMax: 1, playersCreateTeams: false },
-  { key: 'madres_hijas', title: 'Madres e hijas', description: 'Equipos familiares de dos.', teamMax: 2, playersCreateTeams: true },
-  { key: 'parejas', title: 'Parejas', description: 'Esposos, novios o parejas de juego.', teamMax: 2, playersCreateTeams: true },
+  { key: 'madres_hijas', title: 'Madres e hijas', description: 'Equipos familiares de una o dos personas.', teamMax: 2, playersCreateTeams: true },
+  { key: 'parejas', title: 'Parejas', description: 'Esposos, novios o parejas de juego (también se vale solo).', teamMax: 2, playersCreateTeams: true },
   { key: 'amigos', title: 'Amigos contra amigos', description: 'Equipos elegidos libremente (hasta 4).', teamMax: 4, playersCreateTeams: true },
   { key: 'aleatorio', title: 'Equipos aleatorios', description: 'La app reparte a todos al azar.', teamMax: 4, playersCreateTeams: false },
   {
