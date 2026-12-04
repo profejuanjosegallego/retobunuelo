@@ -43,12 +43,12 @@ export const ROUNDS: RoundDef[] = [
     key: 'calentando',
     number: 1,
     title: 'Calentando el aceite',
-    tagline: 'Cultura general a fuego lento… que se va subiendo.',
-    description: 'Ciencia, geografía, animales, historia, gastronomía y tecnología, de menos a más.',
+    tagline: 'Para entrar en calor… y se va subiendo.',
+    description: 'Películas, series, novelas, música y farándula, de menos a más.',
     theme: 'aceite',
     track: 'navidad',
     accent: '#f5b82e',
-    categories: ['general', 'ciencia'],
+    categories: ['infantil', 'farandula', 'peliculas'],
     kinds: ['mcq'],
   },
   {
@@ -63,6 +63,30 @@ export const ROUNDS: RoundDef[] = [
     categories: ['nostalgia', 'juvenil', 'peliculas'],
     kinds: ['mcq'],
     alternateGenerations: true,
+  },
+  {
+    key: 'pantalla',
+    number: 0,
+    title: 'Pantalla de niñas',
+    tagline: 'Frozen, Encanto, Bluey, Miraculous y compañía.',
+    description: 'Series, películas y personajes favoritos de las niñas. Las mamás también juegan… si se acuerdan.',
+    theme: 'generaciones',
+    track: 'arcade',
+    accent: '#a78bfa',
+    categories: ['infantil'],
+    kinds: ['mcq'],
+  },
+  {
+    key: 'farandula',
+    number: 0,
+    title: 'Novelas, música y farándula',
+    tagline: 'Betty, los Reyes, Karol G y el cuartel de las feas.',
+    description: 'Telenovelas colombianas, realities, famosos y canciones de pop y reguetón.',
+    theme: 'colombia',
+    track: 'parranda',
+    accent: '#fb7185',
+    categories: ['farandula'],
+    kinds: ['mcq'],
   },
   {
     key: 'kpop',
@@ -234,6 +258,9 @@ export const ROUNDS: RoundDef[] = [
 
 export const ROUND_BY_KEY = Object.fromEntries(ROUNDS.map((r) => [r.key, r])) as Record<string, RoundDef>;
 
+// Numeración en el orden de la lista.
+ROUNDS.forEach((r, i) => (r.number = i + 1));
+
 export function roundDef(key: string | null | undefined): RoundDef {
   return (key && ROUND_BY_KEY[key]) || ROUNDS[0];
 }
@@ -253,17 +280,17 @@ export const PRESETS: PresetDef[] = [
     key: 'expres',
     title: 'Buñuelo exprés',
     minutes: 20,
-    description: 'Cinco rondas cortas para abrir la noche.',
-    rounds: ['calentando', 'generaciones', 'kpop', 'navidad', 'final'],
+    description: 'Seis rondas cortas para abrir la noche.',
+    rounds: ['calentando', 'pantalla', 'farandula', 'kpop', 'navidad', 'final'],
     questionsPerRound: 3,
     roundCounts: { final: 1 },
   },
   {
     key: 'parranda',
     title: 'Parranda competitiva',
-    minutes: 45,
+    minutes: 50,
     description: 'Lo mejor del juego con minijuegos de reflejos.',
-    rounds: ['calentando', 'generaciones', 'kpop', 'colombia', 'navidad', 'emoji', 'reflejos', 'final'],
+    rounds: ['calentando', 'pantalla', 'farandula', 'generaciones', 'kpop', 'navidad', 'emoji', 'reflejos', 'final'],
     questionsPerRound: 4,
     roundCounts: { final: 1 },
   },
@@ -271,8 +298,8 @@ export const PRESETS: PresetDef[] = [
     key: 'familiar',
     title: 'Batalla familiar',
     minutes: 60,
-    description: 'Diez rondas: trivia, memoria, lógica y conocimiento mutuo.',
-    rounds: ['calentando', 'generaciones', 'kpop', 'colombia', 'navidad', 'cerebros', 'gamer', 'memoria', 'conocemos', 'final'],
+    description: 'Diez rondas: series, novelas, música, memoria y conocimiento mutuo.',
+    rounds: ['calentando', 'pantalla', 'farandula', 'generaciones', 'kpop', 'navidad', 'emoji', 'memoria', 'conocemos', 'final'],
     questionsPerRound: 4,
     roundCounts: { final: 1 },
   },
@@ -280,7 +307,7 @@ export const PRESETS: PresetDef[] = [
     key: 'legendario',
     title: 'Campeonato legendario',
     minutes: 90,
-    description: 'Las quince rondas completas.',
+    description: 'Todas las rondas completas.',
     rounds: ROUNDS.map((r) => r.key),
     questionsPerRound: 4,
     roundCounts: { fuera: 3, final: 1 },

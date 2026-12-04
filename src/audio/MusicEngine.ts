@@ -9,6 +9,9 @@ import { buildTrack, guard, makeDrums, makeInstrument, wire, type BuiltTrack } f
 
 type ToneNS = typeof import('tone');
 
+// WAV mínimo en silencio (cabecera sin muestras).
+const SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=';
+
 export type SfxName =
   | 'correct'
   | 'wrong'
@@ -94,11 +97,21 @@ export class MusicEngine {
    * menos graves y agudos ásperos (saturan y suenan gangosos) y menos volumen.
    */
   async unlock(opts: { phone?: boolean } = {}): Promise<void> {
+    // Algunos Android (p. ej. Xiaomi) solo liberan el audio si suena un elemento <audio> en el mismo toque.
+    if (!this.htmlUnlocked) {
+      this.htmlUnlocked = true;
+      try {
+        const a = new Audio(SILENT_WAV);
+        a.play().catch(() => undefined);
+      } catch {
+        /* sin <audio> */
+      }
+    }
     const Tone = await this.load();
-    if (opts.phone && !this.masterVol) Tone.setContext(new Tone.Context({ latencyHint: 'playback', lookAhead: 0.25 }));
     await Tone.start();
     if (!this.masterVol) {
-      if (!opts.phone) Tone.getContext().lookAhead = 0.08;
+      Tone.getContext().lookAhead = opts.phone ? 0.2 : 0.08;
+      this.keepAlive(Tone);
       if (opts.phone) this.state.master = Math.min(this.state.master, 0.55);
       this.masterVol = new Tone.Volume(toDb(this.state.master)).toDestination();
       const limiter = new Tone.Limiter(opts.phone ? -4 : -1);
@@ -117,6 +130,22 @@ export class MusicEngine {
 
   get unlocked() {
     return this.state.unlocked;
+  }
+
+  /** true si el audio está sonando de verdad (el navegador no lo tiene suspendido). */
+  get running() {
+    return !!this.Tone && this.Tone.getContext().state === 'running';
+  }
+
+  private htmlUnlocked = false;
+
+  /** El celular suspende el audio al apagar la pantalla o cambiar de app: se reanuda al volver o al tocar. */
+  private keepAlive(Tone: ToneNS) {
+    const resume = () => {
+      if (Tone.getContext().state !== 'running') Tone.getContext().resume().catch(() => undefined);
+    };
+    document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && resume());
+    document.addEventListener('pointerdown', resume, { passive: true });
   }
 
   setSeed(seed: number) {

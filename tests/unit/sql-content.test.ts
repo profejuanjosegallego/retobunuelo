@@ -20,6 +20,12 @@ describe('Supabase SQL — seed, banco y medios exclusivos de la TV', () => {
     expect(bad.rows).toEqual([]);
   });
 
+  it('el seed guarda las etiquetas (preguntas de mamá e hija)', async () => {
+    const n = await db.query<{ c: number }>("select count(*)::int as c from public.questions where 'mama_hija' = any(tags)");
+    expect(n.rows[0].c).toBe(BANK.filter((q) => q.tags?.includes('mama_hija')).length);
+    expect(n.rows[0].c).toBeGreaterThan(0);
+  });
+
   it('el seed es idempotente', async () => {
     const { readFileSync } = await import('node:fs');
     const { join } = await import('node:path');
@@ -63,6 +69,37 @@ describe('Supabase SQL — seed, banco y medios exclusivos de la TV', () => {
     const gq = await rpc<string>(db, host, 'host_present_question', [room.room_id, 'mut-001', null, '{}']);
     const rows = await asUser<any>(db, a, 'select kind from public.game_questions where id = $1', [gq]);
     expect(rows[0].kind).toBe('mutual');
+  });
+
+  it('sala mixta: el equipo de una persona gana si elige lo de la mayoría; los dúos, por coincidir', async () => {
+    const host = newUid();
+    const room = await rpc<any>(db, host, 'host_create_room', ['Mixta', 'madres_hijas', 'expres', '{}', ['conocemos']]);
+    const [m, h, s1] = [newUid(), newUid(), newUid()];
+    await rpc(db, m, 'join_room', [room.code, 'Mamá', 'natilla', 'adulto'], true);
+    await rpc(db, h, 'join_room', [room.code, 'Hija', 'velita', 'nino'], true);
+    await rpc(db, s1, 'join_room', [room.code, 'Tía', 'bunuelo', 'adulto'], true);
+    const duo = await rpc<string>(db, m, 'create_team', [room.room_id, 'Dúo', '#ec4899', 'natilla', 'heart'], true);
+    await rpc(db, h, 'join_team', [duo], true);
+    await rpc(db, m, 'set_team_family', [duo, true], true);
+    const solo = await rpc<string>(db, s1, 'create_team', [room.room_id, 'Sola', '#22c55e', 'bunuelo', 'star'], true);
+    // Solo el capitán marca "mamá e hija".
+    await expect(rpc(db, h, 'set_team_family', [duo, false], true)).rejects.toThrow(/NOT_CAPTAIN/);
+    const fam = await asUser<any>(db, host, 'select is_family from public.teams where id = $1', [duo]);
+    expect(fam[0].is_family).toBe(true);
+    const gq = await rpc<string>(db, host, 'host_present_question', [room.room_id, 'mut-053', null, '{}']);
+    const rows = await asUser<any>(db, m, 'select kind, options from public.game_questions where id = $1', [gq]);
+    expect(rows[0].kind).toBe('mutual');
+    const [a, b] = rows[0].options;
+    await rpc(db, host, 'host_open_question', [room.room_id]);
+    await rpc(db, m, 'submit_answer', [gq, { option: a.id }], true);
+    await rpc(db, h, 'submit_answer', [gq, { option: a.id }], true);
+    await rpc(db, s1, 'submit_answer', [gq, { option: a.id }], true);
+    await rpc(db, host, 'host_reveal_question', [room.room_id]);
+    const sc = await asUser<any>(db, host, 'select id, score from public.teams where room_id = $1', [room.room_id]);
+    const by = Object.fromEntries(sc.map((t: any) => [t.id, t.score]));
+    expect(by[duo]).toBe(1000);
+    expect(by[solo]).toBe(1000);
+    void b;
   });
 
   it('presenta una pregunta del banco con opciones barajadas y clave oculta', async () => {

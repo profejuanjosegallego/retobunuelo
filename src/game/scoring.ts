@@ -65,6 +65,17 @@ export function mutualPoints(answers: string[]): number {
   return mx >= 2 ? Math.round((1000 * (mx - 1)) / (answers.length - 1)) : 0;
 }
 
+/**
+ * Equipo de una persona en una pregunta de elección de "nos conocemos": no puede coincidir
+ * consigo mismo, así que gana 1000 si eligió una de las opciones más votadas de toda la sala.
+ * Espejo de host_reveal_question (migración 0008).
+ */
+export function soloMutualPoints(answer: string, roomAnswers: string[]): number {
+  const counts = roomAnswers.reduce<Record<string, number>>((acc, a) => ((acc[a] = (acc[a] || 0) + 1), acc), {});
+  const mx = Math.max(0, ...Object.values(counts));
+  return mx > 0 && counts[answer] === mx ? 1000 : 0;
+}
+
 export function maxBet(score: number) {
   return Math.max(0, Math.floor(score * 0.5));
 }

@@ -41,7 +41,10 @@ export interface PickContext {
   /** Generación objetivo forzada (evento "cambio generacional"). */
   forceGeneration?: Generation;
   lastGeneration?: Generation;
+  /** Sin preguntas "¿quién del equipo…?" (modo individual o equipos de una persona). */
   individual?: boolean;
+  /** Hay equipos "mamá e hija": se usan (y se prefieren) sus preguntas de conocerse. */
+  family?: boolean;
   hasPhones?: boolean;
 }
 
@@ -79,6 +82,12 @@ export function pickNext(ctx: PickContext): NextPick {
   );
   if (round.key === 'conocemos' && ctx.individual) {
     pool = pool.filter((q) => (q.answer as any)?.subtype !== 'who');
+  }
+  const isFamilyQ = (q: BankQuestion) => !!q.tags?.includes('mama_hija');
+  if (!ctx.family) pool = pool.filter((q) => !isFamilyQ(q));
+  else if (round.key === 'conocemos' && Math.random() < 0.6) {
+    const fam = pool.filter(isFamilyQ);
+    if (fam.length) pool = fam;
   }
 
   let wantGen: Generation | undefined = ctx.forceGeneration;

@@ -102,13 +102,19 @@ function HostRoomInner({ roomId }: { roomId: string }) {
   const activeBank = useMemo(() => (bank ?? []).filter((q) => (q as any).active !== false), [bank]);
   // Sin ningún equipo de 2 o más, "¿Qué tanto nos conocemos?" se juega como en el modo individual
   // (el servidor hace lo mismo en host_present_question).
-  const noPartners = useMemo(() => {
+  // Con algún equipo de una persona tampoco hay preguntas "¿quién del equipo…?".
+  const { noPartners, anySolo, family } = useMemo(() => {
     const counts = new Map<string, number>();
     room.members.forEach((m) => counts.set(m.team_id, (counts.get(m.team_id) ?? 0) + 1));
-    return ![...counts.values()].some((n) => n >= 2);
-  }, [room.members]);
+    const sizes = [...counts.values()];
+    return {
+      noPartners: !sizes.some((n) => n >= 2),
+      anySolo: sizes.some((n) => n === 1),
+      family: room.teams.some((t) => t.is_family && (counts.get(t.id) ?? 0) >= 2),
+    };
+  }, [room.members, room.teams]);
   const individual = r?.participation_mode === 'individual';
-  const majorityMode = individual || noPartners;
+  const majorityMode = individual || noPartners || anySolo;
 
   // --------------------------------------------------------------------
   // Selección y presentación de preguntas
@@ -163,6 +169,7 @@ function HostRoomInner({ roomId }: { roomId: string }) {
       forceGeneration,
       lastGeneration,
       individual: majorityMode,
+      family,
       hasPhones: true,
     });
     if (pick.type === 'none') {
@@ -171,7 +178,7 @@ function HostRoomInner({ roomId }: { roomId: string }) {
     }
     if (pick.type === 'bank') await presentBank(pick.question, rd.key === 'final' ? { special: 'final' } : {});
     else await presentGenerated(pick.generator, pick.difficulty);
-  }, [r, currentRound, bank, rd, inRound.length, room.settings, usedIds, activeBank, lastGeneration, majorityMode, presentBank, presentGenerated, toasts]);
+  }, [r, currentRound, bank, rd, inRound.length, room.settings, usedIds, activeBank, lastGeneration, majorityMode, family, presentBank, presentGenerated, toasts]);
 
   const tiedTop = useMemo(() => {
     const ranked = rankTeams(room.teams);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { approximationPoints, bankToCustom, maxBet, mutualPoints, rankTeams, reflexPoints, speedBonus, streakBonus, textMatches } from '../../src/game/scoring';
+import { approximationPoints, bankToCustom, maxBet, mutualPoints, soloMutualPoints, rankTeams, reflexPoints, speedBonus, streakBonus, textMatches } from '../../src/game/scoring';
 import { difficultyPlan, pickNext } from '../../src/game/selector';
 import { generate } from '../../src/game/generators';
 import { ROUNDS, roundDef, PRESETS } from '../../src/game/rounds';
@@ -35,6 +35,10 @@ describe('puntuación (espejo del servidor)', () => {
   it('conocimiento mutuo y racha', () => {
     expect(mutualPoints(['x', 'x', 'x'])).toBe(1000);
     expect(mutualPoints(['x', 'y', 'z'])).toBe(0);
+    // Equipo de una persona: acierta si coincide con lo más votado de la sala.
+    expect(soloMutualPoints('a', ['a', 'a', 'b'])).toBe(1000);
+    expect(soloMutualPoints('b', ['a', 'a', 'b'])).toBe(0);
+    expect(soloMutualPoints('b', ['a', 'b'])).toBe(1000);
     expect(streakBonus(3)).toBe(250);
     expect(streakBonus(4)).toBe(0);
   });
@@ -89,6 +93,22 @@ describe('selección de preguntas', () => {
       expect((pick.question.answer as any).subtype).toBe('pick');
       used.add(pick.question.id);
     }
+  });
+
+  it('las preguntas de mamá e hija solo salen si hay equipos marcados', () => {
+    const run = (family: boolean) => {
+      const used = new Set<string>();
+      const ids: string[] = [];
+      for (let i = 0; i < 40; i++) {
+        const pick = pickNext({ round: roundDef('conocemos'), indexInRound: i, plannedInRound: 40, usedIds: used, bank: BANK, family, hasPhones: true });
+        if (pick.type !== 'bank') break;
+        used.add(pick.question.id);
+        ids.push(pick.question.id);
+      }
+      return ids.map((id) => BANK.find((q) => q.id === id)!);
+    };
+    expect(run(false).some((q) => q.tags?.includes('mama_hija'))).toBe(false);
+    expect(run(true).some((q) => q.tags?.includes('mama_hija'))).toBe(true);
   });
 
   it('la final elige preguntas expertas de opción múltiple', () => {

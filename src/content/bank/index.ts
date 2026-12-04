@@ -12,6 +12,8 @@ import { LOGICA } from './logica';
 import { PELICULAS } from './peliculas';
 import { CIENCIA } from './ciencia';
 import { EMOJI } from './emoji';
+import { FARANDULA } from './farandula';
+import { INFANTIL } from './infantil';
 import { APROXIMACION, MUTUO, RETOS } from './especiales';
 
 export const TRIVIA: BankQuestion[] = [
@@ -26,6 +28,8 @@ export const TRIVIA: BankQuestion[] = [
   ...PELICULAS,
   ...CIENCIA,
   ...EMOJI,
+  ...FARANDULA,
+  ...INFANTIL,
 ];
 
 export const BANK: BankQuestion[] = [...TRIVIA, ...APROXIMACION, ...MUTUO, ...RETOS];

@@ -180,11 +180,17 @@ function Wizard({ onCancel, onCreated }: { onCancel: () => void; onCreated: (id:
     setErr(null);
     try {
       const counts = { ...(PRESET_BY_KEY[preset].roundCounts ?? { final: 1 }) };
+      // En "Madres e hijas" siempre se juega "¿Qué tanto nos conocemos?" (antes de la final).
+      let finalRounds = rounds;
+      if (mode === 'madres_hijas' && !rounds.includes('conocemos')) {
+        const i = rounds.indexOf('final');
+        finalRounds = i >= 0 ? [...rounds.slice(0, i), 'conocemos', ...rounds.slice(i)] : [...rounds, 'conocemos'];
+      }
       const res = await api.createRoom({
         title,
         mode,
         preset,
-        rounds,
+        rounds: finalRounds,
         settings: {
           speed_bonus: speed,
           default_time_s: time,

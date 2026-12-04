@@ -47,7 +47,9 @@ export type CategoryId =
   | 'retos'
   | 'memoria'
   | 'musica'
-  | 'reflejos';
+  | 'reflejos'
+  | 'farandula'
+  | 'infantil';
 
 export type TrackId = 'navidad' | 'parranda' | 'kpop' | 'arcade' | 'misterio' | 'final' | 'victoria';
 
@@ -215,6 +217,8 @@ export interface TeamRow {
   avatar: string;
   emblem: string;
   is_solo: boolean;
+  /** Marcado por el capitán: "Somos mamá e hija" (preguntas de conocerse). */
+  is_family?: boolean;
   score: number;
   streak: number;
   best_streak: number;

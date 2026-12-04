@@ -313,16 +313,26 @@ function SoundToggle() {
   const [on, setOn] = useState(() => music.unlocked && !music.state.muted);
   useEffect(() => music.subscribe((s) => setOn(s.unlocked && !s.muted)), []);
   useEffect(() => music.preload(), []);
+  const [stuck, setStuck] = useState(false);
   const toggle = async () => {
     if (on) return music.setVolumes({ muted: true });
     if (!music.unlocked) await music.unlock({ phone: true });
     music.setVolumes({ muted: false });
+    music.sfx('correct'); // confirmación audible
     vibrate(15);
+    window.setTimeout(() => setStuck(!music.running), 400);
   };
   return (
-    <button className={`btn-game btn-sm ${on ? 'btn-green' : 'btn-ghost'}`} onClick={toggle} aria-label={on ? 'Silenciar' : 'Activar sonido'}>
-      {on ? <Volume2 size={16} /> : <VolumeX size={16} />}
-    </button>
+    <div className="relative">
+      <button className={`btn-game btn-sm ${on ? 'btn-green' : 'btn-ghost'}`} onClick={toggle} aria-label={on ? 'Silenciar' : 'Activar sonido'}>
+        {on ? <Volume2 size={16} /> : <VolumeX size={16} />}
+      </button>
+      {stuck && on && (
+        <div className="absolute right-0 top-full z-40 mt-1 w-56 rounded-xl bg-night-2 p-2 text-xs text-cream shadow-lg" onClick={() => setStuck(false)}>
+          ¿No suena? Sube el volumen de multimedia del celular y toca la pantalla una vez.
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -435,6 +445,7 @@ function LobbyPlayer({ ctx }: { ctx: Ctx }) {
           <div className="min-w-0 flex-1">
             <div className="font-display text-xl">{team.name}</div>
             <div className="truncate text-xs text-cream/70">{ctx.teamMembers.map((p) => p.nickname).join(' · ')}</div>
+            {team.is_family && <div className="text-xs font-bold text-pink-200">Mamá e hija</div>}
           </div>
           {canCreate && (
             <button
@@ -451,6 +462,20 @@ function LobbyPlayer({ ctx }: { ctx: Ctx }) {
             </button>
           )}
         </div>
+      )}
+      {team && isCaptain && !team.is_solo && (
+        <FamilyCheck
+          checked={!!team.is_family}
+          onChange={async (v) => {
+            setErr(null);
+            try {
+              await api.setTeamFamily(team.id, v);
+              vibrate(15);
+            } catch (e) {
+              setErr(friendly(e));
+            }
+          }}
+        />
       )}
       {!canCreate && !team && (
         <Center>
@@ -484,7 +509,7 @@ function LobbyPlayer({ ctx }: { ctx: Ctx }) {
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-display">{t.name}</div>
                   <div className="text-xs text-cream/60">
-                    {count}/{max} integrantes
+                    {count}/{max} integrantes{t.is_family ? ' · mamá e hija' : ''}
                   </div>
                 </div>
                 {mine ? <Check className="text-gold-2" /> : count >= max ? <Lock size={18} /> : <Plus />}
@@ -501,18 +526,32 @@ function LobbyPlayer({ ctx }: { ctx: Ctx }) {
   );
 }
 
+function FamilyCheck({ checked, onChange, disabled }: { checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
+  return (
+    <label className={`flex items-center gap-3 rounded-2xl border-2 p-3 ${checked ? 'border-pink-300 bg-pink-500/20' : 'border-white/15 bg-black/30'}`}>
+      <input type="checkbox" className="h-6 w-6 accent-pink-400" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
+      <span>
+        <b>Somos mamá e hija</b>
+        <span className="block text-xs text-cream/70">Les saldrán preguntas de "¿qué tanto se conocen?".</span>
+      </span>
+    </label>
+  );
+}
+
 function CreateTeam({ ctx, onDone }: { ctx: Ctx; onDone: () => void }) {
   const [name, setName] = useState('');
   const [color, setColor] = useState(TEAM_COLORS[Math.floor(Math.random() * TEAM_COLORS.length)]);
   const [avatar, setAvatar] = useState<string>(ctx.me.avatar);
   const [emblem, setEmblem] = useState('star');
+  const [family, setFamily] = useState(ctx.room.room!.participation_mode === 'madres_hijas');
   const [err, setErr] = useState<string | null>(null);
   const save = async () => {
     const v = validateNickname(name.slice(0, 16));
     if (name.trim().length < 2) return setErr('El nombre necesita al menos 2 letras.');
     if (v && v.includes('permitido')) return setErr(v);
     try {
-      await api.playerCreateTeam(ctx.roomId, { name: name.trim(), color, avatar, emblem });
+      const id = await api.playerCreateTeam(ctx.roomId, { name: name.trim(), color, avatar, emblem });
+      if (family) await api.setTeamFamily(id, true);
       vibrate(30);
       onDone();
     } catch (e) {
@@ -545,6 +584,7 @@ function CreateTeam({ ctx, onDone }: { ctx: Ctx; onDone: () => void }) {
           </button>
         ))}
       </div>
+      <FamilyCheck checked={family} onChange={setFamily} />
       {err && <div className="rounded-lg bg-red-500/20 p-2 text-sm text-red-200">{err}</div>}
       <div className="flex gap-2">
         <button className="btn-game btn-ghost flex-1" onClick={onDone}>

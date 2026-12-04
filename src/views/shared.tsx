@@ -123,6 +123,8 @@ export const CATEGORY_LABEL: Record<string, string> = {
   memoria: 'Memoria',
   musica: 'Oído musical',
   reflejos: 'Reflejos',
+  farandula: 'Novelas y farándula',
+  infantil: 'Pantalla de niñas',
 };
 
 /** Distractores y buñuelo dorado del minijuego de reflejos. */

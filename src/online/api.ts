@@ -115,6 +115,7 @@ export const api = {
   joinTv: (code: string) => call<string>('join_as_tv', { p_code: code }),
   playerCreateTeam: (room: string, t: { name: string; color: string; avatar: string; emblem: string }) =>
     call<string>('create_team', { p_room: room, p_name: t.name, p_color: t.color, p_avatar: t.avatar, p_emblem: t.emblem }),
+  setTeamFamily: (team: string, value: boolean) => call('set_team_family', { p_team: team, p_value: value }),
   joinTeam: (team: string) => call('join_team', { p_team: team }),
   leaveTeam: (room: string) => call('leave_team', { p_room: room }),
   claimCaptain: (room: string) => call('claim_captain', { p_room: room }),
