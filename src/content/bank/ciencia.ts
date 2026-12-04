@@ -1,0 +1,26 @@
+import { mcq } from './helpers';
+
+export const CIENCIA = mcq('ciencia', 'cie', 'NASA, tablas periódicas de la IUPAC y textos escolares de ciencias', [
+  ['f', '¿Cuál es el planeta más cercano al Sol?', 'Mercurio', 'Venus', 'Marte', 'Tierra', 'Mercurio orbita a unos 58 millones de km del Sol.', 'n'],
+  ['f', '¿Cuál es el planeta más grande del sistema solar?', 'Júpiter', 'Saturno', 'Neptuno', 'Tierra', 'En Júpiter cabrían más de 1.300 Tierras.', 'n'],
+  ['f', '¿Cuál es la fórmula química del agua?', 'H₂O', 'CO₂', 'O₂', 'H₂O₂', 'Dos átomos de hidrógeno y uno de oxígeno.', 'n'],
+  ['f', '¿Qué planeta es conocido como "el planeta rojo"?', 'Marte', 'Júpiter', 'Venus', 'Mercurio', 'Su color viene del óxido de hierro.', 'n'],
+  ['f', '¿Qué son los murciélagos?', 'Mamíferos', 'Aves', 'Reptiles', 'Insectos', 'Son los únicos mamíferos capaces de volar.', 'n'],
+  ['f', '¿A qué temperatura hierve el agua al nivel del mar?', '100 °C', '90 °C', '120 °C', '80 °C', 'En Medellín o Bogotá hierve un poco antes por la altura.'],
+  ['m', '¿Cuál es el órgano más grande del cuerpo humano?', 'La piel', 'El hígado', 'El cerebro', 'El intestino', 'La piel de un adulto pesa varios kilos.'],
+  ['d', '¿Cuál es el símbolo químico del oro?', 'Au', 'Ag', 'Go', 'Or', 'Viene del latín "aurum"; Ag es la plata.'],
+  ['d', '¿Cuántas cavidades tiene el corazón humano?', 'Cuatro', 'Dos', 'Tres', 'Seis', 'Dos aurículas y dos ventrículos.'],
+  ['m', '¿Qué gas liberan las plantas durante la fotosíntesis?', 'Oxígeno', 'Dióxido de carbono', 'Nitrógeno', 'Helio', 'Absorben CO₂ y liberan oxígeno.'],
+  ['m', '¿De qué elemento están hechos los diamantes?', 'Carbono', 'Silicio', 'Cuarzo', 'Hierro', 'El grafito del lápiz también es carbono.'],
+  ['m', '¿Cuál es el animal más grande que ha existido?', 'La ballena azul', 'El elefante africano', 'El tiburón ballena', 'El calamar gigante', 'Puede superar los 30 m de largo.'],
+  ['m', '¿En qué año llegó el ser humano a la Luna?', '1969', '1959', '1972', '1975', 'La misión Apolo 11 alunizó el 20 de julio de 1969.'],
+  ['m', '¿Qué teoría es la más famosa de Albert Einstein?', 'La teoría de la relatividad', 'La gravitación universal', 'La evolución', 'La radiactividad', 'La gravitación es de Newton y la evolución de Darwin.'],
+  ['d', '¿Cuántos huesos tiene el cuerpo de un adulto?', '206', '186', '212', '300', 'Los bebés tienen más, pero varios se fusionan al crecer.'],
+  ['d', '¿Cuál es el planeta más caliente del sistema solar?', 'Venus', 'Mercurio', 'Marte', 'Júpiter', 'Su atmósfera de CO₂ atrapa el calor, aunque Mercurio esté más cerca del Sol.'],
+  ['d', '¿Cuántos corazones tiene un pulpo?', 'Tres', 'Uno', 'Dos', 'Ocho', 'Dos bombean sangre a las branquias y uno al resto del cuerpo.'],
+  ['d', '¿Aproximadamente a qué velocidad viaja la luz en el vacío?', '300.000 km/s', '3.000 km/s', '30.000 km/s', '3.000.000 km/s', 'Exactamente 299.792,458 km por segundo.'],
+  ['d', '¿Qué le pasa al sonido en el vacío del espacio?', 'No se propaga', 'Viaja más rápido', 'Viaja más lento', 'Suena igual', 'El sonido necesita un medio, como el aire, para viajar.'],
+  ['e', '¿En qué dos ciencias ganó Marie Curie el Premio Nobel?', 'Física y Química', 'Química y Medicina', 'Física y Medicina', 'Química y Biología', 'Física en 1903 y Química en 1911.'],
+  ['e', 'Después del Sol, ¿cuál es la estrella más cercana a la Tierra?', 'Próxima Centauri', 'Sirio', 'Betelgeuse', 'Polaris', 'Está a unos 4,2 años luz.'],
+  ['e', '¿Cuál es el elemento más abundante del universo?', 'Hidrógeno', 'Helio', 'Oxígeno', 'Carbono', 'Cerca del 74 % de la materia común es hidrógeno.'],
+]);
