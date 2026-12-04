@@ -9,6 +9,8 @@ export default defineConfig(({ mode }) => {
   // La build pública (Vercel) usa el stub vacío: las respuestas no viajan al navegador.
   const embed = env.VITE_EMBED_BANK === 'true' || mode === 'test' || mode === 'offline';
   return {
+    // GitHub Pages sirve el sitio en /retobunuelo/: el workflow pasa VITE_BASE.
+    base: mode === 'offline' ? '/' : env.VITE_BASE || '/',
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {

@@ -25,5 +25,5 @@ export async function ensureAnonSession() {
 
 export function siteUrl() {
   const fromEnv = import.meta.env.VITE_PUBLIC_SITE_URL as string | undefined;
-  return (fromEnv && fromEnv.replace(/\/$/, '')) || window.location.origin;
+  return (fromEnv && fromEnv.replace(/\/$/, '')) || `${window.location.origin}${import.meta.env.BASE_URL}`.replace(/\/$/, '');
 }

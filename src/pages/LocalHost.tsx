@@ -41,7 +41,7 @@ export default function LocalHost() {
           <span className="chip">
             Banco: {bank.length} preguntas ({source === 'embedded' ? 'incluido en esta instalación' : source === 'cache' ? 'copia guardada en este navegador' : 'solo práctica'})
           </span>
-          <button className="btn-game btn-blue btn-sm" onClick={() => window.open('/local/tv', 'bunuelo-tv', 'popup,width=1280,height=720')}>
+          <button className="btn-game btn-blue btn-sm" onClick={() => window.open(`${import.meta.env.BASE_URL}local/tv`, 'bunuelo-tv', 'popup,width=1280,height=720')}>
             <ExternalLink size={16} /> Abrir pantalla TV
           </button>
           {g.room && (

@@ -51,7 +51,7 @@ function Login() {
         const { error } = await supabase.auth.signInWithPassword({ email, password: pass });
         if (error) throw error;
       } else {
-        const { data, error } = await supabase.auth.signUp({ email, password: pass, options: { emailRedirectTo: `${location.origin}/host` } });
+        const { data, error } = await supabase.auth.signUp({ email, password: pass, options: { emailRedirectTo: `${location.origin}${import.meta.env.BASE_URL}host` } });
         if (error) throw error;
         if (!data.session) setMsg('Te enviamos un correo para confirmar la cuenta. Luego inicia sesión.');
       }

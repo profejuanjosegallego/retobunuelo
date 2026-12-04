@@ -26,8 +26,8 @@ export function OfflineNotice() {
       <Bunu size={140} mood="sad" />
       <h1 className="title-stroke text-3xl">Modo en línea no configurado</h1>
       <p className="max-w-md text-cream/80">
-        Este sitio no tiene las variables de Supabase. Puedes usar el <a className="underline" href="/local">modo sin internet</a> o{' '}
-        <a className="underline" href="/practice">practicar</a>.
+        Este sitio no tiene las variables de Supabase. Puedes usar el <a className="underline" href={`${import.meta.env.BASE_URL}local`}>modo sin internet</a> o{' '}
+        <a className="underline" href={`${import.meta.env.BASE_URL}practice`}>practicar</a>.
       </p>
     </div>
   );

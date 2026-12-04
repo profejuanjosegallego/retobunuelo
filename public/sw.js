@@ -1,7 +1,9 @@
 // Service worker mínimo: permite reabrir la app (modo local y práctica) sin internet.
 // Nunca guarda llamadas a Supabase ni a otros dominios.
-const CACHE = 'bunuelo-v1';
-const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg'];
+const CACHE = 'bunuelo-v2';
+// Ruta base donde vive el sitio ("/" o "/retobunuelo/" en GitHub Pages).
+const BASE = new URL('./', self.location).pathname;
+const SHELL = ['', 'index.html', 'manifest.webmanifest', 'favicon.svg'].map((p) => BASE + p);
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -28,16 +30,16 @@ self.addEventListener('fetch', (e) => {
       fetch(req)
         .then((res) => {
           const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put('/index.html', copy));
+          caches.open(CACHE).then((c) => c.put(BASE + 'index.html', copy));
           return res;
         })
-        .catch(() => caches.match('/index.html')),
+        .catch(() => caches.match(BASE + 'index.html')),
     );
     return;
   }
 
   // Recursos con hash: caché primero (no cambian nunca).
-  if (url.pathname.startsWith('/assets/')) {
+  if (url.pathname.startsWith(BASE + 'assets/')) {
     e.respondWith(
       caches.match(req).then(
         (hit) =>
