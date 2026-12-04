@@ -88,15 +88,25 @@ export class MusicEngine {
     return this.loading;
   }
 
-  /** Debe llamarse dentro de un gesto del usuario (clic/toque). */
-  async unlock(): Promise<void> {
+  /**
+   * Debe llamarse dentro de un gesto del usuario (clic/toque).
+   * `phone`: parlante pequeño. Búfer de audio más grande (sin cortes cuando el celular se atrasa),
+   * menos graves y agudos ásperos (saturan y suenan gangosos) y menos volumen.
+   */
+  async unlock(opts: { phone?: boolean } = {}): Promise<void> {
     const Tone = await this.load();
+    if (opts.phone && !this.masterVol) Tone.setContext(new Tone.Context({ latencyHint: 'playback', lookAhead: 0.25 }));
     await Tone.start();
     if (!this.masterVol) {
-      Tone.getContext().lookAhead = 0.08;
+      if (!opts.phone) Tone.getContext().lookAhead = 0.08;
+      if (opts.phone) this.state.master = Math.min(this.state.master, 0.55);
       this.masterVol = new Tone.Volume(toDb(this.state.master)).toDestination();
-      const limiter = new Tone.Limiter(-1);
-      limiter.connect(this.masterVol);
+      const limiter = new Tone.Limiter(opts.phone ? -4 : -1);
+      if (opts.phone) {
+        const eq = new Tone.EQ3({ low: -12, mid: 0, high: -6, lowFrequency: 220, highFrequency: 3200 });
+        eq.connect(this.masterVol);
+        limiter.connect(eq);
+      } else limiter.connect(this.masterVol);
       this.musicBus = new Tone.Volume(toDb(this.state.music)).connect(limiter);
       this.sfxBus = new Tone.Volume(toDb(this.state.sfx)).connect(limiter);
       this.applyVolumes();

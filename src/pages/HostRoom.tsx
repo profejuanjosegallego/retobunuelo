@@ -266,20 +266,21 @@ function HostRoomInner({ roomId }: { roomId: string }) {
     return () => window.clearInterval(id);
   }, [autopilot, r, room.question, room.teams.length, room.participants.length, room.powerupUses]);
 
-  // Piloto automático, segunda parte: revela, muestra la clasificación y pasa a la siguiente
-  // pregunta sin que el presentador toque nada. Se detiene al terminar la ronda, en la final,
-  // en los desempates y en los retos (que el presentador califica).
-  const AUTO_STEPS: Record<string, { label: string; ms: number }> = {
-    ROUND_INTRO: { label: 'Primera pregunta', ms: 6000 },
-    QUESTION_CLOSED: { label: 'Revelar respuesta', ms: 1500 },
-    ANSWER_REVEAL: { label: 'Ver clasificación', ms: 7000 },
-    LEADERBOARD: { label: 'Siguiente pregunta', ms: 6000 },
+  // Piloto automático, segunda parte: revela, muestra la clasificación, pasa a la siguiente
+  // pregunta, cierra la ronda y arranca la siguiente sin que el presentador toque nada.
+  // Se detiene en la final (apuestas), en los desempates y en los retos (que califica el presentador).
+  const AUTO_STEPS: Record<string, { ok: (label: string) => boolean; ms: number }> = {
+    ROUND_INTRO: { ok: (l) => l === 'Primera pregunta', ms: 6000 },
+    QUESTION_CLOSED: { ok: (l) => l === 'Revelar respuesta', ms: 1500 },
+    ANSWER_REVEAL: { ok: (l) => l === 'Ver clasificación', ms: 7000 },
+    LEADERBOARD: { ok: (l) => l === 'Siguiente pregunta' || l === 'Cerrar ronda', ms: 6000 },
+    ROUND_COMPLETE: { ok: (l) => l.startsWith('Siguiente: '), ms: 10000 },
   };
   const autoStepRef = useRef('');
   useEffect(() => {
     if (!autopilot || !r || r.paused || !primary || busy) return;
     const step = AUTO_STEPS[r.phase];
-    if (!step || primary.label !== step.label) return;
+    if (!step || !step.ok(primary.label)) return;
     if (r.phase === 'QUESTION_CLOSED' && room.question?.kind === 'challenge') return;
     const key = `${r.phase}:${r.phase_started_at}`;
     if (autoStepRef.current === key) return;
@@ -320,7 +321,7 @@ function HostRoomInner({ roomId }: { roomId: string }) {
         <a className="btn-game btn-blue btn-sm" href={tvUrl} target="_blank" rel="noreferrer">
           <ExternalLink size={16} /> Abrir TV
         </a>
-        <button className={`btn-game btn-sm ${autopilot ? 'btn-green' : 'btn-ghost'}`} onClick={() => setAutopilot(!autopilot)} title="Abre, cierra y revela las preguntas, y pasa a la siguiente sin tocar nada (se detiene al final de cada ronda)">
+        <button className={`btn-game btn-sm ${autopilot ? 'btn-green' : 'btn-ghost'}`} onClick={() => setAutopilot(!autopilot)} title="Abre, cierra y revela las preguntas, y pasa a la siguiente sin tocar nada (se detiene solo en la final)">
           <Bot size={16} /> Piloto {autopilot ? 'ON' : 'OFF'}
         </button>
         {r.paused ? (

@@ -315,7 +315,7 @@ function SoundToggle() {
   useEffect(() => music.preload(), []);
   const toggle = async () => {
     if (on) return music.setVolumes({ muted: true });
-    if (!music.unlocked) await music.unlock();
+    if (!music.unlocked) await music.unlock({ phone: true });
     music.setVolumes({ muted: false });
     vibrate(15);
   };
@@ -959,8 +959,25 @@ function RevealPlayer({ ctx, q }: { ctx: Ctx; q: GameQuestionRow }) {
   useEffect(() => {
     if (res?.correct) vibrate([30, 40, 80]);
   }, [res?.correct]);
+  // Si los resultados tardan (evento perdido), se piden de nuevo.
+  const reload = ctx.room.reload;
+  useEffect(() => {
+    if (q.reveal || q.kind === 'challenge') return;
+    const t = window.setTimeout(() => reload(['questions', 'teams']), 1500);
+    return () => window.clearTimeout(t);
+  }, [q.reveal, q.kind, reload]);
   const correctLabels =
     q.kind === 'mcq' ? q.options.filter((o) => q.reveal?.correct?.includes(o.id)).map((o) => o.label) : q.kind === 'majority' ? q.options.filter((o) => q.reveal?.majority?.includes(o.id)).map((o) => o.label) : q.kind === 'text' ? [(q.reveal?.accepted ?? [])[0]] : q.kind === 'number' ? [`${Number(q.reveal?.value).toLocaleString('es-CO')} ${q.reveal?.unit ?? ''}`] : [];
+  // La fase de revelar puede llegar un instante antes que los resultados: no decir "Sin respuesta" antes de tiempo.
+  if (q.kind !== 'challenge' && !q.reveal)
+    return (
+      <Center>
+        <motion.div animate={{ rotate: [0, -8, 8, 0] }} transition={{ repeat: Infinity, duration: 0.9 }}>
+          <Bunu size={110} />
+        </motion.div>
+        <div className="font-display text-2xl">Revisando…</div>
+      </Center>
+    );
   return (
     <Center>
       {q.kind === 'challenge' ? (
