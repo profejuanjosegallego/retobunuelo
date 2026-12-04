@@ -1,9 +1,11 @@
 // Interfaz móvil de participantes: ingreso sin correo, equipos, respuestas,
-// comodines, apuestas y reconexión automática. Los celulares NO reproducen música.
+// comodines, apuestas y reconexión automática. La música en el celular es opcional (botón de sonido).
 import { AnimatePresence, motion } from 'framer-motion';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Check, Crown, Lock, LogOut, Plus, Send, Shuffle, Users, Undo2, Eye } from 'lucide-react';
+import { Check, Crown, Lock, LogOut, Plus, Send, Shuffle, Users, Undo2, Eye, Volume2, VolumeX } from 'lucide-react';
+import { music } from '../audio/MusicEngine';
+import { useTvAudio } from '../views/useTvAudio';
 import { ensureAnonSession, onlineConfigured, supabase } from '../lib/supabase';
 import { api, friendly } from '../online/api';
 import { useRoom, type RoomHook } from '../online/useRoom';
@@ -222,6 +224,7 @@ function PlayLive({ roomId, uid, code }: { roomId: string; uid: string; code: st
   const team = membership ? room.teams.find((t) => t.id === membership.team_id) : undefined;
   const isCaptain = !!membership?.is_captain;
   const teamMembers = team ? room.members.filter((m) => m.team_id === team.id).map((m) => room.participants.find((p) => p.id === m.participant_id)!).filter(Boolean) : [];
+  useTvAudio(room, undefined, { phone: true });
 
   // Latido: mantiene la presencia y permite detectar desconexiones del capitán.
   useEffect(() => {
@@ -273,6 +276,7 @@ function PlayLive({ roomId, uid, code }: { roomId: string; uid: string; code: st
             <div className="text-[10px] uppercase text-cream/60">puntos</div>
           </div>
         )}
+        <SoundToggle />
         <ConnBadge conn={room.conn} />
       </header>
       <AnimatePresence mode="wait">
@@ -301,6 +305,25 @@ interface Ctx {
   teamMembers: RoomHook['participants'];
   roomId: string;
   code: string;
+}
+
+// Sonido opcional en el celular: el navegador exige un toque para sonar, y así cada
+// jugador decide si quiere música (en la fiesta pueden ser muchos celulares a la vez).
+function SoundToggle() {
+  const [on, setOn] = useState(() => music.unlocked && !music.state.muted);
+  useEffect(() => music.subscribe((s) => setOn(s.unlocked && !s.muted)), []);
+  useEffect(() => music.preload(), []);
+  const toggle = async () => {
+    if (on) return music.setVolumes({ muted: true });
+    if (!music.unlocked) await music.unlock();
+    music.setVolumes({ muted: false });
+    vibrate(15);
+  };
+  return (
+    <button className={`btn-game btn-sm ${on ? 'btn-green' : 'btn-ghost'}`} onClick={toggle} aria-label={on ? 'Silenciar' : 'Activar sonido'}>
+      {on ? <Volume2 size={16} /> : <VolumeX size={16} />}
+    </button>
+  );
 }
 
 function Center({ children }: { children: React.ReactNode }) {

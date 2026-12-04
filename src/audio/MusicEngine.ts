@@ -77,6 +77,11 @@ export class MusicEngine {
     this.listeners.forEach((l) => l(this.state));
   }
 
+  /** Descarga Tone.js por adelantado: así unlock() arranca el audio dentro del mismo toque (iOS). */
+  preload() {
+    this.load().catch(() => undefined);
+  }
+
   private async load(): Promise<ToneNS> {
     if (this.Tone) return this.Tone;
     if (!this.loading) this.loading = import('tone').then((m) => (this.Tone = m as unknown as ToneNS));

@@ -46,6 +46,7 @@ function TvLive({ roomId, code }: { roomId: string; code: string }) {
   const { earLabel } = useTvAudio(room);
   const [unlocked, setUnlocked] = useState(music.unlocked);
   useEffect(() => music.subscribe((s) => setUnlocked(s.unlocked)), []);
+  useEffect(() => music.preload(), []);
   if (!room.room) return <Loading text="Cargando la sala…" />;
   const joinUrl = `${siteUrl()}/play/${code}`;
 
@@ -65,7 +66,7 @@ function TvLive({ roomId, code }: { roomId: string; code: string }) {
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-black/80">
           <Bunu size={180} mood="party" />
           <div className="title-stroke text-5xl">Pantalla del televisor</div>
-          <p className="max-w-lg text-center text-cream/80">Esta pantalla reproduce la música y los efectos. Los celulares no suenan para no hacer ruido.</p>
+          <p className="max-w-lg text-center text-cream/80">Esta pantalla reproduce la música y los efectos. En los celulares el sonido es opcional (botón 🔊).</p>
           <button className="btn-game text-2xl" onClick={start}>
             <Volume2 /> Activar sonido <Maximize />
           </button>

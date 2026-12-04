@@ -6,7 +6,16 @@ import type { GameEventRow, MusicRow, TrackId } from '../game/types';
 import type { TvData } from './TvScreen';
 import { serverNow } from '../lib/clock';
 
-export function useTvAudio(data: TvData & { music?: MusicRow | null; events?: GameEventRow[] }, now: () => number = serverNow) {
+/**
+ * `phone`: modo celular. El volumen lo controla cada jugador (no el presentador) y el audio del
+ * oído musical no suena, para que no se adelante ni se cruce con el del televisor.
+ */
+export function useTvAudio(
+  data: TvData & { music?: MusicRow | null; events?: GameEventRow[] },
+  now: () => number = serverNow,
+  opts: { phone?: boolean } = {},
+) {
+  const phone = !!opts.phone;
   const { room, question, round } = data;
   const phase = room?.phase;
   const [earLabel, setEarLabel] = useState<string | null>(null);
@@ -85,7 +94,7 @@ export function useTvAudio(data: TvData & { music?: MusicRow | null; events?: Ga
 
   // Volumen y silencio controlados desde el panel del presentador.
   useEffect(() => {
-    if (!data.music) return;
+    if (!data.music || phone) return;
     music.setVolumes({ master: data.music.master_volume, music: data.music.music_volume, sfx: data.music.sfx_volume, muted: data.music.muted });
   }, [data.music?.master_volume, data.music?.music_volume, data.music?.sfx_volume, data.music?.muted]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -110,7 +119,7 @@ export function useTvAudio(data: TvData & { music?: MusicRow | null; events?: Ga
   // Oído musical: suena al presentar la pregunta.
   useEffect(() => {
     const ear = question?.media?.ear;
-    if (!ear || !question) return;
+    if (!ear || !question || phone) return;
     if (phase !== 'QUESTION_PREVIEW') return;
     if (earPlayed.current === question.id) return;
     earPlayed.current = question.id;
@@ -124,7 +133,7 @@ export function useTvAudio(data: TvData & { music?: MusicRow | null; events?: Ga
     const first = lastCue.current === null;
     lastCue.current = cue.id;
     if (first) return; // no reproducir comandos viejos al cargar
-    if (cue.action === 'replay_ear' && question?.media?.ear) {
+    if (cue.action === 'replay_ear' && question?.media?.ear && !phone) {
       music.playEar(question.media.ear, (_i, label) => setEarLabel(_i < 0 ? null : (label ?? 'Escuchen…')));
     } else if (cue.action === 'sfx' && typeof cue.name === 'string') {
       music.sfx(cue.name as any);
